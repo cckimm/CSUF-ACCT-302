@@ -128,9 +128,14 @@ input[type=range]:focus-visible{outline:3px solid var(--blue); outline-offset:4p
 #rolling .take{background:var(--gold); color:#262626}
 .fade{opacity:0; transition:opacity .3s} .fade.show{opacity:1}
 @media (max-width:640px){ .qb{font-size:.62em; min-height:3em} .qh{font-size:.6em} .rowhead{font-size:.85em} }
+.backrow{flex:0 0 auto;display:flex;justify-content:flex-end;padding:.3em 1em;font-size:max(.62em,15px)}
+.backrow a{min-height:36px;display:inline-flex;align-items:center}
+.backrow a{border:2px solid var(--ink);border-radius:.5em;padding:.2em .8em;font-weight:700;color:var(--ink);text-decoration:none}
+.backrow a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
+<div class="backrow"><a href="widgets.html">&larr; Back to course widgets</a></div>
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" data-k="stretch" aria-selected="true">
     <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4"><circle cx="22" cy="26" r="18"/><circle cx="22" cy="26" r="10"/><circle cx="22" cy="26" r="3" fill="#fff"/><path d="M22 26 42 6M36 6h6v6"/></svg>
