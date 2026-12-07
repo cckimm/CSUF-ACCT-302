@@ -406,12 +406,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 <!-- 5 -->
 <section class="page" aria-labelledby="h5" hidden>
-  <h2 id="h5" tabindex="-1">Materials added at more than one point</h2>
+  <h2 id="h5" tabindex="-1">One material added at two points</h2>
   <div class="say">
-    <p class="lead">Some products receive direct materials at more than one stage, for example one batch at 20% and another at 80% of the process.</p>
+    <p class="lead">Some products receive the same direct material in more than one batch. Sunny Paint adds half of its materials at 20% of the process and the other half at 80%.</p>
     <ul>
-      <li>Treat each batch of materials as its own cost column.</li>
-      <li>A unit in ending WIP has a batch&rsquo;s materials only if it has passed that point: then it counts 100%; otherwise 0%.</li>
+      <li>It is still one material, so it keeps one DM column.</li>
+      <li>A unit in ending WIP counts a batch only if it has passed that point. Between 20% and 80%, it has 50% of its materials. Past 80%, it has 100%.</li>
+      <li>Work the problem with <b>weighted average</b> or <b>FIFO</b>. For FIFO, apply the same rule to beginning WIP to see how much of its materials it already had.</li>
     </ul>
   </div>
   <div data-todo></div>
@@ -673,6 +674,8 @@ U.page({i:0,todo:[
    q = point where the cost enters (0 = beginning, 1 = end), or "u" = added evenly (conversion)
    ========================================================= */
 function C2(dmq){return [{k:"DM",lab:"DM",q:dmq},{k:"C",lab:"Con",q:"u"}]}
+/* one direct material added in two batches: share s1 at point a, the rest at point b */
+function DM2(a,b,s1){return {k:"DM",lab:"DM",q:"m",pts:[[a,s1],[b,Math.round((1-s1)*100)/100]]}}
 var CASES={
   chen1:{co:"Chen Co.",unit:"units",m:"wa",cats:[{k:"T",lab:"Total",q:"u"}],bw:[0,0],st:180000,cg:155000,ew:[25000,.2],bc:{T:0},cc:{T:6880000},one:true},
   chen2:{co:"Chen Co.",unit:"units",m:"wa",cats:C2(0),bw:[0,0],st:180000,cg:155000,ew:[25000,.2],bc:{DM:0,C:0},cc:{DM:4041000,C:2839000}},
@@ -683,14 +686,15 @@ var CASES={
   gold:{co:"Goldberg Co.",unit:"units",m:"fifo",cats:C2(0),bw:[40000,.3],st:120000,cg:135000,ew:[25000,.4],bc:{DM:588550,C:264000},cc:{DM:1812000,C:2979200}},
   monc:{co:"Moncler (finishing department)",unit:"tons",m:"wa",cats:[{k:"TI",lab:"T-in",q:0},{k:"DM",lab:"DM",q:1},{k:"C",lab:"Con",q:"u"}],
     bw:[60,.5],st:100,cg:120,ew:[40,.75],bc:{TI:60000,DM:0,C:24000},cc:{TI:132000,DM:27000,C:62400}},
-  sunny:{co:"Sunny Paint Co. (mixing department)",unit:"gallons",m:"wa",cats:[{k:"D1",lab:"DM₁",q:.2},{k:"D2",lab:"DM₂",q:.8},{k:"C",lab:"Con",q:"u"}],
-    bw:[1000,.4],st:9000,cg:8000,ew:[2000,.5],bc:{D1:11500,D2:0,C:10800},cc:{D1:108500,D2:96000,C:259200}}
+  sunny:{co:"Sunny Paint Co. (mixing department)",unit:"gallons",m:"wa",cats:[DM2(.2,.8,.5),{k:"C",lab:"Con",q:"u"}],
+    bw:[1000,.4],st:9000,cg:8000,ew:[2000,.5],bc:{DM:11100,C:10200},cc:{DM:204000,C:258000}}
 };
 
 /* =========================================================
    Calculation: the five steps
    ========================================================= */
-function comp(c,p){return c.q==="u"?p:(p>=c.q-1e-9?1:0)}
+function comp(c,p){if(c.pts) return Math.round(c.pts.reduce(function(t,x){return t+(p>=x[0]-1e-9?x[1]:0)},0)*1e6)/1e6;return c.q==="u"?p:(p>=c.q-1e-9?1:0)}
+function frac(c){return c.q==="u"||!!c.pts}
 function calc(P,m){
   m=m||P.m;var fg=0,ew=0,cur=0,bcTot=0,ccTot=0,cs=[];
   P.cats.forEach(function(c){
@@ -711,10 +715,10 @@ function fr(r){if(Math.abs(r-Math.round(r))<1e-6) return "$"+Math.round(r).toLoc
   return "$"+r.toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3})}
 function m0(v){return money(Math.round(v))}
 function n0(v){return num(Math.round(v*100)/100)}
-function qlab(c){return c.q==="u"?c.lab:c.lab+" ("+pc(c.q)+")"}
+function qlab(c){return c.q==="u"?c.lab:(c.pts?c.lab+" ("+c.pts.map(function(x){return pc(x[0])}).join(" &amp; ")+")":c.lab+" ("+pc(c.q)+")")}
 function catName(c){return c.k==="C"?"conversion":(c.k==="T"?"cost":(c.k==="TI"?"transferred-in cost":c.lab))}
 function letters(P,base){return P.cats.map(function(c,i){return {c:c,L:String.fromCharCode(65+base+i)}})}
-function when(c){if(c.q==="u") return c.k==="C"?"added evenly during the process":"added evenly";if(c.q===0) return "added at the beginning";if(c.q===1) return "added at the end";return "added at "+pc(c.q)+" of the process"}
+function when(c){if(c.pts) return "one material added in two batches: "+c.pts.map(function(x){return pc(x[1])+" of it at "+pc(x[0])}).join(" and ")+" of the process";if(c.q==="u") return c.k==="C"?"added evenly during the process":"added evenly";if(c.q===0) return "added at the beginning";if(c.q===1) return "added at the end";return "added at "+pc(c.q)+" of the process"}
 
 /* =========================================================
    Facts panel
@@ -747,7 +751,7 @@ function grid(P,R,step,M){
   // FIFO: take out work already done on BWIP last period
   if(fifo){
     rows.push([C("","",1,"grid-column:1 / span 2;border-right:2.5px solid var(--ink)"),C("","",1,"grid-column:3 / span 2"),C("","",2)].concat(cs.map(function(o){
-      var t=o.c.q==="u"?"("+num(P.bw[0])+" &times; "+pc(P.bw[1])+")<br>= ("+n0(o.bD)+")":(o.bD?"("+num(o.bD)+")":"0");
+      var t=frac(o.c)?"("+num(P.bw[0])+" &times; "+pc(comp(o.c,P.bw[1]))+")<br>= ("+n0(o.bD)+")":(o.bD?"("+num(o.bD)+")":"0");
       return C('<span class="neg">'+M(t)+'</span>',"r two",2)})).concat([E()]));
   }
   // CGM row, with BWIP on the left
@@ -761,7 +765,7 @@ function grid(P,R,step,M){
   if(!fifo) rows.push([C(LB.map(function(l){return (P.one?"Cost":l.c.lab)+': <b>'+l.L+'</b>'}).join("&ensp;"),"sub",1,"grid-column:1 / span 2;border-right:2.5px solid var(--ink)"),E(),E(),E()].concat(cs.map(function(){return E()})).concat([E()]));
   // EWIP row, with Started on the left
   rows.push([C("Started","lab",1),C(num(P.st),"r vr",1),C("EWIP ("+pc(P.ew[1])+")","lab",1),C(num(P.ew[0]),"r",1),C("&rarr;","ar",2)].concat(cs.map(function(o){
-    var t=o.c.q==="u"?num(P.ew[0])+" &times; "+pc(P.ew[1])+"<br>= "+M(n0(o.eE)):(o.eE?M(num(o.eE)):M("0"));
+    var t=frac(o.c)?num(P.ew[0])+" &times; "+pc(comp(o.c,P.ew[1]))+"<br>= "+M(n0(o.eE)):(o.eE?M(num(o.eE)):M("0"));
     if(step>=5) t+=' <span class="x">&times; '+M(fr(o.rate))+'</span>';return C(t,"r two",2)})).concat([C(M(m0(R.ew)),"amt",5)]));
   rows.push([C(LS.map(function(l){return (P.one?"Cost":l.c.lab)+': <b>'+l.L+'</b>'}).join("&ensp;"),"sub",1,"grid-column:1 / span 2;border-right:2.5px solid var(--ink)"),E(),E(),E()].concat(cs.map(function(){return E()})).concat([E()]));
   // totals and costs
@@ -793,12 +797,17 @@ function cap(P,R,step,M){
   }else if(step===2){
     t="Extend each line of the T-account to the right. Completed units are 100% done for every cost: <b>"+M(num(P.cg))+"</b>"+(P.one?"":" in each column")+". ";
     t+=cs.map(function(o){var c=o.c,nm=P.one?"The units in EWIP":c.lab;
+      if(c.pts){var got=c.pts.filter(function(x){return P.ew[1]>=x[0]-1e-9}),f=comp(c,P.ew[1]);
+        return c.lab+" goes in twice: "+c.pts.map(function(x){return pc(x[1])+" at "+pc(x[0])}).join(" and ")+". EWIP is "+pc(P.ew[1])+" done: "+
+          (got.length===0?"it hasn&rsquo;t reached the first batch yet: "+num(P.ew[0])+" &times; 0% = <b>"+M("0")+"</b>.":(got.length===c.pts.length?"it has passed both points and has all of its materials: "+num(P.ew[0])+" &times; 100% = <b>"+M(num(o.eE))+"</b>.":
+          "it has passed "+pc(c.pts[0][0])+" but not "+pc(c.pts[1][0])+", so it has only the first batch: "+num(P.ew[0])+" &times; "+pc(f)+" = <b>"+M(n0(o.eE))+"</b>."))}
       if(c.q==="u") return nm+(P.one?" are ":" is ")+pc(P.ew[1])+" done"+(P.one?"":" in EWIP")+": "+num(P.ew[0])+" &times; "+pc(P.ew[1])+" = <b>"+M(n0(o.eE))+"</b>.";
       if(c.q===0) return c.lab+" "+(c.k==="TI"?"comes in":"is added")+" at the start (0%), so EWIP has all of it: <b>"+M(num(o.eE))+"</b>.";
       if(c.q===1) return c.lab+" is added at the end (100%), so EWIP has none yet: <b>"+M("0")+"</b>.";
-      return c.lab+" is added at "+pc(c.q)+". EWIP is "+pc(P.ew[1])+" done, so "+(o.eE?"it has passed that point and has all of it: <b>"+M(num(o.eE))+"</b>.":"it hasn&rsquo;t reached that point yet: <b>"+M("0")+"</b>.");
+      return c.lab+" is added at "+pc(c.q)+". EWIP is "+pc(P.ew[1])+" done: "+(o.eE?"it has passed that point and has all of it: <b>"+M(num(o.eE))+"</b>.":"it hasn&rsquo;t reached that point yet: <b>"+M("0")+"</b>.");
     }).join(" ");
     if(fifo) t+=" <b>FIFO</b> counts only this period&rsquo;s work, so take out what BWIP already had last period: "+cs.map(function(o){return o.c.lab+" ("+M(n0(o.bD))+")"}).join(", ")+". That leaves the current CGM.";
+    if(fifo) cs.forEach(function(o){if(o.c.pts&&P.bw[0]) t+=" BWIP was "+pc(P.bw[1])+" done last period, so it already had "+pc(comp(o.c,P.bw[1]))+" of its "+o.c.lab+": "+num(P.bw[0])+" &times; "+pc(comp(o.c,P.bw[1]))+" = "+M(n0(o.bD))+"."});
     t+=" Total equivalent units: "+cs.map(function(o){return (P.one?"":o.c.lab+" ")+"<b>"+M(n0(o.EU))+"</b>"}).join(", ")+".";
   }else if(step===3){
     if(fifo) t="FIFO uses only this period&rsquo;s costs here: "+cs.map(function(o,i){return o.c.lab+" "+m0(o.cc)+" ("+LS[i].L+")"}).join(", ")+". The cost from BWIP ("+cs.map(function(o,i){return LB[i].L+" "+m0(o.bc)}).join(", ")+") skips the cost per EU and goes straight to FG in step 5.";
@@ -852,15 +861,16 @@ function Player(host,get){
    ========================================================= */
 function viz(P,opts){
   opts=opts||{};var p=P.ew[1],h='<h3>'+(opts.title||"Where each cost enters, and how far ending WIP has come")+'</h3><div class="pline"><div class="band"></div>';
-  P.cats.forEach(function(c){if(c.q==="u") return;var got=p>=c.q-1e-9;
-    h+='<div class="mk'+(got?"":" no")+'" style="left:'+(c.q*100)+'%">'+(c.k==="TI"?"T-in":c.lab)+' added'+(got?" &#10003;":"")+'<i></i></div>'});
+  P.cats.forEach(function(c){if(c.q==="u") return;
+    (c.pts||[[c.q,null]]).forEach(function(x){var got=p>=x[0]-1e-9;
+      h+='<div class="mk'+(got?"":" no")+'" style="left:'+(x[0]*100)+'%">'+(c.k==="TI"?"T-in":c.lab)+(x[1]!=null?" "+pc(x[1]):"")+' added'+(got?" &#10003;":"")+'<i></i></div>'})});
   if(P.cats.some(function(c){return c.q==="u"})) h+='<div class="cv"><span>'+(P.one?"All costs":"Conversion costs")+' added evenly &rarr;</span></div>';
   [0,25,50,75,100].forEach(function(x){if(Math.abs(x-p*100)<9) return;h+='<div class="ax" style="left:'+x+'%"><span>'+x+'%</span></div>'});
   h+='<div class="ew'+(p<.12?" lo":(p>.85?" hi":""))+'" style="left:'+(p*100)+'%"><span>EWIP: '+num(P.ew[0])+' '+P.unit+', '+pc(p)+' done</span></div></div>';
   h+='<div class="eurows">';
   P.cats.forEach(function(c){var f=comp(c,p),k=f*10;
-    var cups='';for(var j=0;j<10;j++) cups+='<span class="cup'+(c.q==="u"?" c":"")+'"><b style="height:'+(f*100)+'%"></b></span>';
-    var full='';for(j=0;j<Math.ceil(k-1e-9);j++){var fill=Math.min(1,k-j);full+='<span class="cup'+(c.q==="u"?" c":"")+'"><b style="height:'+(fill*100)+'%"></b></span>'}
+    var cups='';for(var j=0;j<10;j++) cups+='<span class="cup'+(frac(c)?" c":"")+'"><b style="height:'+(f*100)+'%"></b></span>';
+    var full='';for(j=0;j<Math.ceil(k-1e-9);j++){var fill=Math.min(1,k-j);full+='<span class="cup'+(frac(c)?" c":"")+'"><b style="height:'+(fill*100)+'%"></b></span>'}
     if(!full) full='<span class="tx">none</span>';
     h+='<div class="eur"><div class="nm">'+(P.one?"EWIP":c.lab)+'<small>'+pc(f)+' complete</small></div><div class="cups">'+cups+'<span class="eq">=</span>'+full+
       '<span class="tx">'+num(P.ew[0])+' &times; '+pc(f)+' = <b>'+(opts.M?opts.M(n0(P.ew[0]*f)):n0(P.ew[0]*f))+'</b> equivalent units</span></div></div>'});
@@ -879,12 +889,13 @@ function makeProb(o){
     var bw=o.noBW?0:rnd(10,60,5)*S,st=rnd(60,200,5)*S,ew=rnd(10,60,5)*S,cg=bw+st-ew;
     if(cg<=bw+5*S||ew<=0) continue;
     var bp=o.noBW?0:rnd(.1,.9,.1),ep=rnd(.1,.9,.05);
-    var bad=o.cats.some(function(c){return c.q!=="u"&&c.q>0&&c.q<1&&(Math.abs(ep-c.q)<.051||Math.abs(bp-c.q)<.051)});
+    var bad=o.cats.some(function(c){return (c.pts||[[c.q]]).some(function(x){var q=x[0];return q!=="u"&&q>0&&q<1&&(Math.abs(ep-q)<.051||(bw&&Math.abs(bp-q)<.051))})});
     if(bad) continue;
     if(Math.abs(ew*ep-Math.round(ew*ep))>1e-9||Math.abs(bw*bp-Math.round(bw*bp))>1e-9||Math.abs(bw*(1-bp)-Math.round(bw*(1-bp)))>1e-9) continue;
     var P={co:o.co,unit:sc[1],m:o.m,cats:clone(o.cats),bw:[bw,bp],st:st,cg:cg,ew:[ew,ep],bc:{},cc:{},one:o.one};
     var ok=true;
     P.cats.forEach(function(c){
+      var w=[bw*comp(c,bp),ew*comp(c,ep)];if(w.some(function(v){return Math.abs(v-Math.round(v))>1e-9})){ok=false;return}
       var bD=bw*comp(c,bp),eE=ew*comp(c,ep),wEU=cg+eE,fEU=cg-bD+eE;
       if(fEU<=0){ok=false;return}
       var r=rnd(sc[2],sc[3],1),prior=Math.max(1,Math.round(r*rnd(o.swing?.7:.85,o.swing?1.3:1.1,.05)));
@@ -904,8 +915,9 @@ function new1(){var v=(newCount1++)%3,o={m:"wa",noBW:true,co:pick(NEWCO)};
   if(v===0){o.cats=[{k:"T",lab:"Total",q:"u"}];o.one=true}else o.cats=C2(v===1?0:pick([.4,.5,.6]));
   return makeProb(o)}
 function newTI(m){return makeProb({m:m,co:pick(NEWCO)+" (second department)",cats:[{k:"TI",lab:"T-in",q:0},{k:"DM",lab:"DM",q:pick([1,1,0])},{k:"C",lab:"Con",q:"u"}]})}
-function newMulti(){var qq=pick([[.2,.8],[.25,.75],[.3,.6],[.1,.9],[.4,.8],[.2,.6]]);
-  return makeProb({m:"wa",co:pick(NEWCO),cats:[{k:"D1",lab:"DM₁",q:qq[0]},{k:"D2",lab:"DM₂",q:qq[1]},{k:"C",lab:"Con",q:"u"}]})}
+var newCount5=0;
+function newMulti(){var qq=pick([[.2,.8],[.2,.8],[.25,.75],[.3,.7],[.1,.9],[.4,.8],[.2,.6]]),sh=pick([.5,.5,.4,.6,.3,.7]);
+  return makeProb({m:(newCount5++)%2?"fifo":"wa",co:pick(NEWCO),cats:[DM2(qq[0],qq[1],sh),{k:"C",lab:"Con",q:"u"}]})}
 
 /* =========================================================
    Page factory for the five-step pages
@@ -966,23 +978,26 @@ var P4=stepPage(3,[{k:"moncwa",label:"Moncler: weighted average"},{k:"moncfifo",
   function(P,R){return {q:"Using "+(P.m==="fifo"?"FIFO":"weighted average")+", how much cost is allocated to <b>finished goods (CGM)</b>?",ans:Math.round(R.fg),tol:1.01,hint:"Treat T-in like materials at 0%: every unit is 100% complete for T-in.",explain:explain(P,R)}},
   {render:function(S){$("viz4").innerHTML=viz(S.P)}});
 
-/* ---------- page 5: materials added at more than one point ---------- */
+/* ---------- page 5: one material added at two points ---------- */
 var pred5=null;
-var P5=stepPage(4,[{k:"sunny",label:"Example: Sunny Paint Co."},{k:"new",label:"Reset Numbers"}],
-  [{t:"Read the case: materials go in at two points.",why:"Each batch of materials gets its own column, just like T-in, DM, and Con on the transferred-in page.",at:"#facts5"},
-   {t:"Predict which materials ending WIP has received.",why:"A unit has a batch only if it has passed that point in the process.",at:"#pred5"},
-   {t:"Move the slider and watch the markers and the cups.",why:"Below the first point: no materials. Between the points: only the first batch. Past the second: both.",at:"#viz5"}].concat(STEPTODO).concat([NEWSTEP]),
-  function(k){return k==="new"?newMulti():clone(CASES[k])},
-  function(P,R){return {q:"How much cost is allocated to <b>ending WIP</b>?",ans:Math.round(R.ew),tol:1.01,hint:"For each batch of materials, EWIP counts 100% if it has passed that point and 0% if not. Conversion is units &times; percent complete.",explain:explain(P,R)}},
+var P5=stepPage(4,[{k:"sunnywa",label:"Sunny Paint: weighted average"},{k:"sunnyfifo",label:"Sunny Paint: FIFO"},{k:"new",label:"Reset Numbers"}],
+  [{t:"Read the case: one direct material goes in twice.",why:"Sunny Paint adds half of its materials at 20% of the process and the other half at 80%. It is still one material, so it has one DM column.",at:"#facts5"},
+   {t:"Predict how much of its materials ending WIP has received.",why:"A unit gets a batch only once it passes that point. Add up the batches it has passed.",at:"#pred5"},
+   {t:"Move the slider and watch the markers and the cups.",why:"Below the first point: 0%. Between the points: only the first batch. Past the second point: 100%.",at:"#viz5"},
+   {t:"Switch between <b>weighted average</b> and <b>FIFO</b>.",why:"FIFO also asks how much of its materials beginning WIP already had last period, using the same rule.",at:'[data-case] [data-k="sunnyfifo"]'}].concat(STEPTODO).concat([NEWSTEP]),
+  function(k){if(k==="new") return newMulti();var P=clone(CASES.sunny);P.m=k==="sunnyfifo"?"fifo":"wa";return P},
+  function(P,R){return {q:"Using "+(P.m==="fifo"?"FIFO":"weighted average")+", how much cost is allocated to <b>ending WIP</b>?",ans:Math.round(R.ew),tol:1.01,
+    hint:"For DM, add up the batches EWIP has passed (for example 50% if it is between the two points), then multiply by its units."+(P.m==="fifo"?" FIFO: cost per EU = current cost &divide; this period&rsquo;s EUP.":" Weighted average: cost per EU = (cost from BWIP + current cost) &divide; EUP."),explain:explain(P,R)}},
   {load:function(){pred5=null},render:function(S,st){
-    var P=S.P,a=P.cats[0],b=P.cats[1],p=P.ew[1],ans=p>=b.q?"both":(p>=a.q?"one":"none");
+    var P=S.P,dm=P.cats[0],p=P.ew[1],f=comp(dm,p);
     var ctl='<div class="vctl" id="vctl5"><div class="ctl"><label for="ep5">EWIP percent complete <output class="mono">'+pc(p)+'</output></label><input type="range" id="ep5" min="0.05" max="0.95" step="0.05" value="'+p+'"></div><div></div></div>';
-    $("viz5").innerHTML=viz(P,{ctl:ctl,M:pred5?null:function(){return '<span class="mask">?</span>'}});
-    var L={none:"No materials yet",one:"Only "+a.lab+" ("+pc(a.q)+")",both:"Both "+a.lab+" and "+b.lab};
-    var h='<p><b>Predict:</b> ending WIP is '+pc(p)+' complete. Which materials has it received?</p><div class="opts">'+["none","one","both"].map(function(k){return '<button type="button" class="pbtn" data-p="'+k+'" aria-pressed="'+(pred5===k)+'">'+L[k]+'</button>'}).join("")+'</div>';
-    if(pred5) h+='<p class="'+(pred5===ans?"fbok":"fbno")+'">'+(pred5===ans?"&#10003; Right. ":"&#10007; Not quite. ")+"At "+pc(p)+", EWIP "+(ans==="none"?"hasn&rsquo;t reached "+pc(a.q)+", so it has no materials yet.":(ans==="one"?"has passed "+pc(a.q)+" but not "+pc(b.q)+", so it has only "+a.lab+".":"has passed both "+pc(a.q)+" and "+pc(b.q)+", so it has both batches."))+'</p>';
+    $("viz5").innerHTML=viz(P,{ctl:ctl,M:pred5==null?function(){return '<span class="mask">?</span>'}:null});
+    var opts=[0,dm.pts[0][1],1];
+    var h='<p><b>Predict:</b> ending WIP is '+pc(p)+' complete. What percent of its direct materials has it received?</p><div class="opts">'+opts.map(function(v){return '<button type="button" class="pbtn" data-p="'+v+'" aria-pressed="'+(pred5===v)+'">'+pc(v)+' of DM</button>'}).join("")+'</div>';
+    if(pred5!=null){var ok=Math.abs(pred5-f)<1e-9,a=dm.pts[0],b=dm.pts[1];
+      h+='<p class="'+(ok?"fbok":"fbno")+'">'+(ok?"&#10003; Right. ":"&#10007; Not quite. ")+"At "+pc(p)+", EWIP "+(f===0?"hasn&rsquo;t reached "+pc(a[0])+", so it has 0% of its materials.":(f<1?"has passed "+pc(a[0])+" but not "+pc(b[0])+", so it has only the first batch: "+pc(a[1])+" of its materials.":"has passed both "+pc(a[0])+" and "+pc(b[0])+", so it has 100% of its materials."))+'</p>'}
     $("pred5").innerHTML=h;
-    qa("#pred5 [data-p]").forEach(function(x){x.onclick=function(){pred5=x.getAttribute("data-p");P5.api.render()}});
+    qa("#pred5 [data-p]").forEach(function(x){x.onclick=function(){pred5=+x.getAttribute("data-p");P5.api.render()}});
     $("ep5").oninput=function(){P.ew[1]=+this.value;pred5=null;P5.api.render()};
   }});
 
@@ -1016,9 +1031,9 @@ var P6=U.page({i:6,cases:[{k:"coke",label:"Coca-Cola (exercise)"},{k:"new",label
       explain:'<p>Weighted average FG: '+m0(A.fg)+'. FIFO FG: '+m0(F.fg)+'.</p><p><b>Difference: '+(v<0?"&minus;":"")+money(Math.abs(v))+'</b></p>'}}});
 
 /* ---------- start ---------- */
-P1.api.load("chen1");P2.api.load("chenwa");P3.api.load("gold");P4.api.load("moncwa");P5.api.load("sunny");P6.load("coke");
+P1.api.load("chen1");P2.api.load("chenwa");P3.api.load("gold");P4.api.load("moncwa");P5.api.load("sunnywa");P6.load("coke");
 pg.onShow(function(i){PAGES.forEach(function(p){if(p.pl()) p.pl().stop()});qa("video").forEach(function(v){if(!v.paused) v.pause()})});
-$("bReset").onclick=function(){P1.api.load("chen1");P2.api.load("chenwa");P3.api.load("gold");P4.api.load("moncwa");P5.api.load("sunny");P6.load("coke");pg.show(1,true);U.announce("Reset to the lecture examples.")};
+$("bReset").onclick=function(){P1.api.load("chen1");P2.api.load("chenwa");P3.api.load("gold");P4.api.load("moncwa");P5.api.load("sunnywa");P6.load("coke");pg.show(1,true);U.announce("Reset to the lecture examples.")};
 if(/[?&]test=1/.test(location.search)) window.__t={calc:calc,CASES:CASES,makeProb:makeProb,new1:new1,newTI:newTI,newMulti:newMulti,PAGES:PAGES,P1:P1,P2:P2,P3:P3,P4:P4,P5:P5,P6:P6,S6:S6};
 pg.start();
 })();
