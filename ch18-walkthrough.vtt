@@ -1,115 +1,118 @@
 WEBVTT
 
-00:00:00.200 --> 00:00:11.890
+00:00:00.260 --> 00:00:11.950
 Welcome! In this walkthrough, we'll see what equivalent units really mean, then use the five-step process for weighted average, FIFO, transferred-in costs, and materials added more than once.
 
-00:00:12.690 --> 00:00:25.190
+00:00:12.750 --> 00:00:25.250
 Units still in ending WIP are only partly done. Equivalent units turn that partial work into a number of whole units: the number of units times the percent complete.
 
-00:00:25.990 --> 00:00:42.570
+00:00:26.050 --> 00:00:42.630
 Chen Company ends May with twenty-five thousand units that are twenty percent done. Picture each tenth of them as a cup that is twenty percent full. Pour the cups together, and you have the work of five thousand finished units.
 
-00:00:43.370 --> 00:00:53.680
+00:00:43.430 --> 00:00:53.740
 Move the slider, and the equivalent units move with it. At sixty percent complete, the same twenty-five thousand units hold fifteen thousand equivalent units.
 
-00:00:54.480 --> 00:01:10.290
+00:00:54.540 --> 00:01:10.350
 Costs don't all enter the same way. Direct materials are added at the beginning, so ending WIP already has all of its materials. Conversion costs are added evenly, so it is only twenty percent done for conversion.
 
-00:01:11.090 --> 00:01:22.370
+00:01:11.150 --> 00:01:22.430
 If materials are added halfway through instead, units that are only twenty percent done haven't received any materials yet. Their equivalent units for materials drop to zero.
 
-00:01:23.170 --> 00:01:39.610
+00:01:23.230 --> 00:01:39.670
 Now the five steps, on the WIP T-account. Step one: summarize the physical units. Zero in beginning WIP plus one hundred eighty thousand started equals one hundred fifty-five thousand completed plus twenty-five thousand in ending WIP.
 
-00:01:40.410 --> 00:01:56.370
+00:01:40.470 --> 00:01:56.430
 Step two: extend each line of the T-account to the right. Completed units count one hundred fifty-five thousand. Ending WIP counts twenty-five thousand times twenty percent, or five thousand. That's one hundred sixty thousand equivalent units.
 
-00:01:57.170 --> 00:02:07.080
+00:01:57.230 --> 00:02:07.140
 Step three: the total cost is six million, eight hundred eighty thousand dollars. Step four: divide it by one hundred sixty thousand equivalent units, for forty-three dollars each.
 
-00:02:07.880 --> 00:02:21.880
+00:02:07.940 --> 00:02:21.940
 Step five: assign the cost. Finished goods get one hundred fifty-five thousand times forty-three, or six million, six hundred sixty-five thousand. Ending WIP gets five thousand times forty-three, or two hundred fifteen thousand.
 
-00:02:22.680 --> 00:02:37.690
+00:02:22.740 --> 00:02:37.750
 Next, weighted average. Chen Company now begins May with twenty thousand units in beginning WIP, thirty percent complete. They already carry five hundred fifty-nine thousand dollars of materials and one hundred forty thousand of labor.
 
-00:02:38.490 --> 00:02:51.880
+00:02:38.550 --> 00:02:51.940
 Step one: twenty thousand in beginning WIP plus one hundred eighty thousand started is two hundred thousand units. One hundred seventy-five thousand were completed, and twenty-five thousand are left in ending WIP.
 
-00:02:52.680 --> 00:03:06.490
+00:02:52.740 --> 00:03:06.550
 Step two: weighted average does not separate last period's work. Completed units count one hundred seventy-five thousand in each column. Ending WIP adds twenty-five thousand for materials and five thousand for conversion.
 
-00:03:07.290 --> 00:03:19.190
+00:03:07.350 --> 00:03:19.250
 Step three: pool the cost from beginning WIP with this period's cost. Materials total four million, six hundred thousand dollars, and conversion two million, nine hundred seventy-nine thousand.
 
-00:03:19.990 --> 00:03:32.510
+00:03:20.050 --> 00:03:32.570
 Step four: four million, six hundred thousand divided by two hundred thousand is twenty-three dollars. Two million, nine hundred seventy-nine thousand divided by one hundred eighty thousand is sixteen fifty-five.
 
-00:03:33.310 --> 00:03:46.880
+00:03:33.370 --> 00:03:46.940
 Step five: finished goods get one hundred seventy-five thousand times thirty-nine fifty-five, or six million, nine hundred twenty-one thousand, two hundred fifty. Ending WIP gets six hundred fifty-seven thousand, seven hundred fifty.
 
-00:03:47.680 --> 00:03:58.070
+00:03:47.740 --> 00:03:58.130
 Now FIFO, with Goldberg Company. Beginning WIP has forty thousand units, thirty percent complete. FIFO keeps last period's work and last period's cost separate.
 
-00:03:58.870 --> 00:04:11.080
+00:03:58.930 --> 00:04:11.140
 Step one: forty thousand plus one hundred twenty thousand started is one hundred sixty thousand units. One hundred thirty-five thousand were completed, and twenty-five thousand are in ending WIP.
 
-00:04:11.880 --> 00:04:27.550
+00:04:11.940 --> 00:04:27.610
 Step two is where FIFO differs. Take out the work beginning WIP already had: all forty thousand units of materials, and forty thousand times thirty percent, or twelve thousand, of conversion. What's left is the current CGM.
 
-00:04:28.350 --> 00:04:38.570
+00:04:28.410 --> 00:04:38.630
 Add ending WIP: twenty-five thousand for materials and ten thousand for conversion. Equivalent units are one hundred twenty thousand and one hundred thirty-three thousand.
 
-00:04:39.370 --> 00:04:56.790
+00:04:39.430 --> 00:04:56.850
 Steps three and four use only this period's costs. One million, eight hundred twelve thousand divided by one hundred twenty thousand is fifteen ten. Two million, nine hundred seventy-nine thousand, two hundred divided by one hundred thirty-three thousand is twenty-two forty.
 
-00:04:57.590 --> 00:05:17.610
+00:04:57.650 --> 00:05:17.670
 Step five: the current CGM costs four million, one hundred eighty-nine thousand, seven hundred. Add beginning WIP's own cost, A and B, and finished goods total five million, forty-two thousand, two hundred fifty. Ending WIP gets six hundred one thousand, five hundred.
 
-00:05:18.410 --> 00:05:31.630
+00:05:18.470 --> 00:05:31.690
 Transferred-in costs come from a previous department. Moncler's finishing department receives units from knitting. Treat transferred-in costs like materials added at the start, so every unit is one hundred percent complete for them.
 
-00:05:32.430 --> 00:05:43.890
+00:05:32.490 --> 00:05:43.950
 Moncler adds its own materials at the end. So ending WIP, seventy-five percent done, has all of its transferred-in cost, none of its materials yet, and seventy-five percent of its conversion.
 
-00:05:44.690 --> 00:05:55.030
+00:05:44.750 --> 00:05:55.090
 With weighted average, the equivalent units are one hundred sixty for transferred-in costs, one hundred twenty for materials, and one hundred fifty for conversion.
 
-00:05:55.830 --> 00:06:09.890
+00:05:55.890 --> 00:06:09.950
 The costs per equivalent unit are twelve hundred, two twenty-five, and five seventy-six dollars. Finished goods get two hundred forty thousand, one hundred twenty, and ending WIP gets sixty-five thousand, two hundred eighty.
 
-00:06:10.690 --> 00:06:21.340
+00:06:10.750 --> 00:06:21.400
 Switch to FIFO, and the same five steps give finished goods of two hundred thirty-seven thousand dollars and ending WIP of sixty-eight thousand, four hundred.
 
-00:06:22.140 --> 00:06:36.060
-Sometimes materials are added at more than one point. Sunny Paint adds one batch of materials at twenty percent of the process and another at eighty percent. Each batch gets its own column.
+00:06:22.200 --> 00:06:35.320
+Sometimes the same material is added at more than one point. Sunny Paint adds half of its direct materials at twenty percent of the process and the other half at eighty percent. It is still one material, so it keeps one DM column.
 
-00:06:36.860 --> 00:06:48.460
-Ending WIP is fifty percent done. Which materials has it received? It has passed twenty percent but not eighty percent, so it has only the first batch.
+00:06:36.120 --> 00:06:48.450
+Ending WIP is fifty percent done. How much of its materials has it received? It has passed twenty percent but not eighty percent, so it has only the first batch: fifty percent of its materials.
 
-00:06:49.260 --> 00:06:58.560
-Move the slider. Below twenty percent, ending WIP has no materials yet. Past eighty percent, it has both batches.
+00:06:49.250 --> 00:06:57.510
+Move the slider. Below twenty percent, ending WIP has none of its materials. Past eighty percent, it has all of them.
 
-00:06:59.360 --> 00:07:11.860
-Back at fifty percent, the T-account counts two thousand units for the first batch, zero for the second, and one thousand for conversion. Ending WIP gets fifty-four thousand dollars.
+00:06:58.310 --> 00:07:12.470
+Back at fifty percent, ending WIP counts two thousand times fifty percent, or one thousand equivalent units, for DM, and one thousand for conversion. Under weighted average, ending WIP gets fifty-three thousand seven hundred dollars.
 
-00:07:12.660 --> 00:07:24.920
+00:07:13.270 --> 00:07:27.570
+Switch to FIFO. Beginning WIP was forty percent done last period, so it already had the first batch. FIFO takes out those five hundred units, and ending WIP gets fifty-four thousand dollars.
+
+00:07:28.370 --> 00:07:40.630
 Finally, weighted average and FIFO side by side, using the Coca-Cola exercise. Both assign the same total cost, six million, two hundred six thousand dollars. Only the split changes.
 
-00:07:25.720 --> 00:07:43.570
+00:07:41.430 --> 00:07:59.280
 Weighted average sends four million, eight hundred forty-four thousand to finished goods. FIFO sends four million, eight hundred twenty-six thousand. FIFO keeps last period's lower costs with the beginning WIP units and charges ending WIP at this period's higher cost.
 
-00:07:44.370 --> 00:07:53.630
+00:08:00.080 --> 00:08:09.340
 Weighted average is simpler and smooths out price swings. FIFO shows managers how the cost per unit changed from one period to the next.
 
-00:07:54.430 --> 00:08:07.860
+00:08:10.140 --> 00:08:23.570
 To practice, press Reset Numbers on any page. You get a new problem, and the answers, including the completed units in step one, show as question marks until you work them out.
 
-00:08:08.660 --> 00:08:13.850
+00:08:24.370 --> 00:08:29.560
 Work out the answer, type it in, and press Check.
 
-00:08:14.650 --> 00:08:19.310
+00:08:30.360 --> 00:08:35.020
 Correct! The hidden numbers appear, along with the worked answer.
 
-00:08:20.110 --> 00:08:26.789
+00:08:35.820 --> 00:08:42.493
 Try each page yourself, then press Reset Numbers to practice. Thanks for watching.
